@@ -4,8 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kola · Juan Yujra</title>
-<meta name="description" content="Página de lanzamiento para una bebida inventada: la botella en 3D gira y cambia de sabor mientras haces scroll.">
+<meta name="description" content="Página de lanzamiento para una bebida inventada: la botella en 3D gira y cambia de sabor mientras bajas.">
 <meta name="theme-color" content="#0A0A0A">
+<meta property="og:title" content="Kola · Juan Yujra">
+<meta property="og:description" content="Página de lanzamiento para una bebida inventada: la botella en 3D gira y cambia de sabor mientras bajas.">
+<meta property="og:image" content="https://nobody2077.github.io/img/compartir.jpg">
 <link rel="icon" href="../img/icono.svg" type="image/svg+xml">
 <link rel="preload" href="../fonts/Archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../css/estilo.css">
@@ -15,11 +18,11 @@
 </script>
 </head>
 <body>
-<!-- Generado por herramientas/casos.py: edita los textos allí, no aquí -->
+<!-- Generado por herramientas/catalogo.py: edita los textos allí, no aquí -->
 <header class="nav">
   <a class="nav-marca" href="../index.html">Juan Yujra</a>
   <nav class="nav-links" aria-label="Secciones">
-    <a href="../index.html#proyectos">Proyectos</a>
+    <a href="../trabajos.html">Trabajos</a>
     <a href="../index.html#servicios">Servicios</a>
     <a href="../index.html#contacto">Contacto</a>
   </nav>
@@ -29,37 +32,36 @@
 <main>
   <section class="caso-cabeza oscuro">
     <div>
-      <a class="volver" href="../index.html#proyectos"><span aria-hidden="true">←</span> Todos los proyectos</a>
+      <a class="volver" href="../trabajos.html"><span aria-hidden="true">←</span> Todos los trabajos</a>
       <p class="etiqueta">Demo de portafolio</p>
       <h1 class="js-settle"><span class="linea">Kola</span></h1>
-      <p class="caso-bajada">Página de lanzamiento para una bebida inventada: la botella en 3D gira y cambia de sabor mientras haces scroll.</p>
-      <dl class="caso-datos"><div><dt>Marca</dt><dd>Kola (inventada)</dd></div><div><dt>Tipo</dt><dd>Página de lanzamiento 3D</dd></div><div><dt>Año</dt><dd>2026</dd></div><div><dt>Estado</dt><dd>Demo</dd></div></dl>
+      <p class="caso-bajada">Página de lanzamiento para una bebida inventada: la botella en 3D gira y cambia de sabor mientras bajas.</p>
+      <dl class="caso-datos"><div><dt>Marca</dt><dd>Kola (inventada)</dd></div><div><dt>Tipo</dt><dd>Lanzamiento en 3D</dd></div><div><dt>Año</dt><dd>2026</dd></div><div><dt>Estado</dt><dd>Demo</dd></div></dl>
     </div>
   </section>
   <div class="caso-portada oscuro">
-    <img src="../img/kola.webp" alt="Kola: una botellita de vidrio en 3D sobre fondo oscuro" width="1280" height="800" fetchpriority="high" style="view-transition-name: foto-kola">
+    <img src="../img/kola.webp" alt="Kola: Página de lanzamiento con una botella en 3D." fetchpriority="high" style="view-transition-name: foto-kola">
   </div>
   <section class="claro">
-    <div class="caso-texto"><h2>La idea</h2><div><p>Que una página se sienta como un comercial: el producto es el protagonista y el scroll cuenta la historia.</p></div></div>
-    <div class="caso-texto"><h2>Lo que hice</h2><div><ul><li>La botella está hecha con código (Three.js): vidrio, gotas de condensación y una etiqueta para cada sabor.</li><li>Una sección fija de cuatro capítulos: el scroll controla el giro, el sabor y el color del fondo.</li><li>Responsive según la forma de la pantalla. La probé en computadora, tablet y iPhone.</li><li>Reglas de diseño propias: paleta, tipografía, espaciado y animaciones cortas.</li></ul></div></div>
+    <div class="caso-texto"><h2>El reto</h2><div><p>Que una página se sienta como un comercial: el producto es el protagonista y el scroll cuenta la historia.</p></div></div>
+    <div class="caso-texto"><h2>Cómo funciona</h2><div><ul><li>La botella gira mientras bajas y cambia de sabor en cada capítulo.</li><li>El fondo y la etiqueta cambian de color con cada sabor.</li><li>Al final aparecen los tres sabores juntos.</li><li>Se adapta a la computadora, la tablet y el celular.</li></ul></div></div>
     <div class="galeria">
-      <img src="../img/kola-lima.webp" alt="Capítulo Lima: la botella cambia de etiqueta y el fondo se vuelve verde" width="1280" height="800" loading="lazy">
-      <img src="../img/kola-responsive.webp" alt="Kola en computadora, tablet y celular" width="1827" height="648" loading="lazy">
-      <img src="../img/kola-final.webp" alt="El final con los tres sabores" width="1280" height="800" loading="lazy">
+      <img src="../img/kola-lima.webp" alt="Kola" loading="lazy">
+      <img src="../img/kola-responsive.webp" alt="Kola" loading="lazy">
+      <img src="../img/kola-final.webp" alt="Kola" loading="lazy">
     </div>
-    <div class="caso-texto"><h2>Tecnología</h2><div><p>HTML · CSS · JavaScript · Three.js (WebGL) · GitHub Pages</p>
-      <div class="caso-botones">
-        <a class="boton negro" href="https://nobody2077.github.io/kola-landing/">Ver en vivo</a>
-        <a class="boton linea-negra" href="https://github.com/Nobody2077/kola-landing">Ver el código</a>
-      </div></div></div>
+    <div class="caso-cta">
+      <p>¿Quieres algo así para tu negocio?</p>
+      <div class="caso-botones"><a class="boton negro js-whatsapp" href="../index.html#contacto">Cotizar por WhatsApp</a><a class="boton linea-negra" href="https://nobody2077.github.io/kola-landing/">Ver la demo en vivo</a></div>
+    </div>
   </section>
   <section class="oscuro">
-    <a class="siguiente" href="uyu.html"><small>Siguiente proyecto</small><strong>Uyu <span aria-hidden="true">→</span></strong></a>
+    <a class="siguiente" href="inventario.html"><small>Siguiente trabajo</small><strong>Inventario Tienda <span aria-hidden="true">→</span></strong></a>
   </section>
 </main>
 
 <footer class="pie">
-  <p>© 2026 Juan Yujra · Hecho a mano con HTML, CSS y GSAP</p>
+  <p>© 2026 Juan Yujra · Hecho a mano</p>
   <p><a href="https://github.com/Nobody2077">github.com/Nobody2077</a></p>
 </footer>
 

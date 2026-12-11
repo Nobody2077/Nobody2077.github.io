@@ -66,6 +66,46 @@ seguro('nav', () => {
   addEventListener('scroll', revisar, { passive: true }); revisar();
 });
 
+// ---------- Fichas: sus fotos se turnan mientras están a la vista ----------
+// Así una ficha «se mueve» aunque solo tenga capturas. Con «reducir movimiento» queda la primera foto.
+seguro('fichas', () => {
+  if (reducir) return;
+  const visibles = new Set();
+  const obs = new IntersectionObserver((entradas) => {
+    for (const en of entradas) en.isIntersecting ? visibles.add(en.target) : visibles.delete(en.target);
+  }, { threshold: 0.4 });
+  document.querySelectorAll('.ficha-fotos').forEach((f) => { if (f.querySelectorAll('img').length > 1) obs.observe(f); });
+  setInterval(() => {
+    if (document.hidden) return;
+    visibles.forEach((f) => {
+      const imgs = [...f.querySelectorAll('img')];
+      const i = imgs.findIndex((im) => im.classList.contains('activa'));
+      imgs[i].classList.remove('activa');
+      imgs[(i + 1) % imgs.length].classList.add('activa');
+    });
+  }, 2800);
+});
+
+// ---------- Filtros de la página de trabajos ----------
+// Con View Transitions, las fichas que quedan se acomodan con animación en vez de saltar.
+seguro('filtros', () => {
+  const botones = document.querySelectorAll('.filtro');
+  if (!botones.length) return;
+  const fichas = document.querySelectorAll('.rejilla .ficha');
+  function filtrar(cat) {
+    botones.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filtro === cat)));
+    fichas.forEach((f) => { f.hidden = cat !== 'todos' && !f.dataset.cat.split(' ').includes(cat); });
+    history.replaceState(null, '', cat === 'todos' ? location.pathname : '#' + cat);
+  }
+  botones.forEach((b) => b.addEventListener('click', () => {
+    const cat = b.dataset.filtro;
+    if (document.startViewTransition && !reducir) document.startViewTransition(() => filtrar(cat));
+    else filtrar(cat);
+  }));
+  const inicial = location.hash.slice(1);
+  if ([...botones].some((b) => b.dataset.filtro === inicial)) filtrar(inicial);
+});
+
 if (animar) {
   gsap.registerPlugin(ScrollTrigger);
   const EASE = 'expo.out';           // la misma idea que cubic-bezier(.22,1,.36,1) del CSS
@@ -127,11 +167,29 @@ if (animar) {
 
   // ---------- Proyectos y servicios: entran al aparecer ----------
   seguro('entradas', () => {
-    gsap.utils.toArray('.proyecto, .lista-servicios li, .tambien, .servicios-pie, .caso-texto, .galeria img').forEach((el) => {
+    gsap.utils.toArray('.lista-servicios li, .servicios-pie, .caso-texto, .galeria img, .caso-cta').forEach((el) => {
       gsap.from(el, {
         y: 48, opacity: 0, duration: 0.9, ease: EASE,
         scrollTrigger: { trigger: el, start: 'top 90%', once: true },
       });
+    });
+  });
+
+  // ---------- Galería de proyectos: avanza hacia el costado mientras bajas (solo PC) ----------
+  seguro('galeria', () => {
+    const sec = document.querySelector('.proyectos');
+    const pista = sec && sec.querySelector('.pista');
+    if (!pista) return;
+    gsap.matchMedia().add('(min-width: 901px)', () => {
+      raiz.classList.add('js-pin');
+      // la última ficha termina alineada con el margen derecho
+      const galeria = sec.querySelector('.galeria-h');
+      const distancia = () => pista.scrollWidth - innerWidth + 2 * parseFloat(getComputedStyle(galeria).paddingLeft);
+      gsap.to(pista, {
+        x: () => -distancia(), ease: 'none',
+        scrollTrigger: { trigger: sec, start: 'top top', end: () => '+=' + distancia(), pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1 },
+      });
+      return () => raiz.classList.remove('js-pin');
     });
   });
 

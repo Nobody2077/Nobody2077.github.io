@@ -31,16 +31,18 @@ Negro `#0A0A0A`, blanco cálido `#F7F7F2` y **un solo acento**, verde lima `#C8F
 
 ```
 ├── index.html              portada, enfoque, proyectos, servicios, proceso, herramientas y contacto
-├── proyectos/*.html        casos de estudio (generados)
+├── trabajos.html           todos los trabajos con filtros (generado)
+├── proyectos/*.html        un caso de estudio por trabajo (generados)
 ├── css/estilo.css
 ├── js/main.js              animaciones y datos de contacto (CONTACTO, arriba del todo)
 ├── js/redes.js             íconos de redes (Simple Icons, CC0)
 ├── js/vendor/              GSAP 3.15.1 + ScrollTrigger
-├── herramientas/casos.py   genera los casos de estudio desde una sola plantilla
+├── herramientas/catalogo.py EL CATÁLOGO: textos y fotos de cada trabajo; genera las páginas
 └── img/                    capturas en WebP y logos (Simple Icons, CC0)
 ```
 
-Para cambiar el texto de un caso de estudio, edita `herramientas/casos.py` y corre `py herramientas/casos.py`.
+Para agregar o cambiar un trabajo, edita `herramientas/catalogo.py` y corre `py herramientas/catalogo.py`.
+Los casos cuentan **qué hace y cómo se usa**, no la receta: sin tecnologías ni enlaces al código.
 
 ## Verlo en tu PC
 
