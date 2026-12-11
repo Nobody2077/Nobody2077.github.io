@@ -57,7 +57,6 @@ seguro('nav', () => {
   const secciones = document.querySelectorAll('main > section, main > div, .pie');
   const revisar = () => {
     const y = nav.offsetHeight / 2;
-    nav.classList.toggle('arriba', scrollY < 8 && !!document.querySelector('.hero'));
     for (const s of secciones) {
       const r = s.getBoundingClientRect();
       if (r.top <= y && r.bottom > y) { nav.classList.toggle('sobre-claro', s.classList.contains('claro')); break; }

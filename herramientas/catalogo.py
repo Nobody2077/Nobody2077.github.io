@@ -250,7 +250,7 @@ def cabeza(titulo, descripcion, pre):
 def pie(pre):
     return f'''
 <footer class="pie">
-  <p>© 2026 Juan Yujra · Hecho a mano</p>
+  <p>© 2026 Juan Yujra · La Paz y El Alto, Bolivia</p>
   <p><a href="https://github.com/Nobody2077">github.com/Nobody2077</a></p>
 </footer>
 

@@ -117,7 +117,7 @@ section > * { max-width: var(--max); margin-inline: auto; }
 .nav > * { pointer-events: auto; }
 .nav { background: rgba(10, 10, 10, .92); color: var(--blanco); transition: background-color .3s var(--ease), color .3s var(--ease); }
 .nav.sobre-claro { background: rgba(247, 247, 242, .94); color: var(--negro); }
-.nav.arriba { background: transparent; }
+
 .nav-marca { font-weight: 800; font-stretch: 125%; letter-spacing: -.02em; text-decoration: none; font-size: 1.125rem; margin-right: auto; }
 .nav-links { display: flex; gap: 24px; }
 .nav-links a { text-decoration: none; font-weight: 600; font-size: .9375rem; }
