@@ -116,7 +116,7 @@ PROYECTOS = [
   dict(id='bigotes', nombre='Escuadrón Bigotes', cat=['juegos'], etiqueta='Próximamente en Google Play', destacado=True,
        resumen='Combate aéreo para celular con un hámster aviador.',
        bajada='Juego de aviones para celular: un hámster aviador pilota su biplano en una guerra entre naciones de hámsters.',
-       datos=[('Para', 'Celulares Android'), ('Tipo', 'Juego'), ('Año', '2026'), ('Estado', 'En desarrollo')],
+       datos=[('Para', 'Celulares Android'), ('Tipo', 'Juego'), ('Año', '2026'), ('Estado', 'Terminado')],
        fotos=['trabajos/bigotes-1.webp', 'trabajos/bigotes-2.webp', 'trabajos/bigotes-4.webp'],
        galeria=['trabajos/bigotes-2.webp', 'trabajos/bigotes-3.webp', 'trabajos/bigotes-4.webp'],
        reto='Un juego original para celular, con personajes, naciones y emblemas propios, inspirado en la Primera Guerra Mundial.',
