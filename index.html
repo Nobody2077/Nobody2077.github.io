@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juan Yujra · Páginas y apps web</title>
+<meta name="description" content="Páginas y apps web para negocios que venden por redes. Diseño, programo y publico tu página en La Paz y El Alto.">
+<meta name="theme-color" content="#0A0A0A">
+<meta property="og:title" content="Juan Yujra · Páginas y apps web">
+<meta property="og:description" content="Páginas y apps web para negocios que venden por redes.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nobody2077.github.io/">
+<meta property="og:image" content="https://nobody2077.github.io/img/compartir.jpg">
+<link rel="icon" href="img/icono.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/Archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/estilo.css">
+<script>
+  // Red de seguridad: escondemos lo que se anima solo si el JS llega; si en 4 s no llegó, se muestra todo.
+  document.documentElement.classList.add('js');
+  setTimeout(function () { if (!window.__listo) document.documentElement.classList.remove('js'); }, 4000);
+</script>
+</head>
+<body>
+<a class="saltar" href="#proyectos">Saltar a los proyectos</a>
+
+<header class="nav">
+  <a class="nav-marca" href="#inicio">Juan Yujra</a>
+  <nav class="nav-links" aria-label="Secciones">
+    <a href="#proyectos">Proyectos</a>
+    <a href="#servicios">Servicios</a>
+    <a href="#contacto">Contacto</a>
+  </nav>
+  <a class="boton lima nav-cta js-whatsapp" href="#contacto">Escríbeme</a>
+</header>
+
+<main>
+<!-- 1. PORTADA: qué hago y para quién, con una prueba real -->
+<section class="hero oscuro" id="inicio">
+  <div class="hero-texto">
+    <h1 class="titulo-hero js-settle">
+      <span class="linea">Páginas y apps web</span>
+      <span class="linea">para negocios que</span>
+      <span class="linea">venden por <span class="lima-txt">redes.</span></span>
+    </h1>
+    <p class="hero-bajada entra">Soy Juan Yujra, desarrollador en La Paz y El Alto. Diseño, programo y publico tu página para que tus clientes vean todo lo que vendes y te pidan por WhatsApp.</p>
+    <p class="hero-prueba entra"><span class="punto" aria-hidden="true"></span> Mi último trabajo ya recibe pedidos: <a href="proyectos/detallitos.html">Detallitos A&amp;F</a></p>
+    <div class="hero-botones entra">
+      <a class="boton lima js-whatsapp" href="#contacto">Cotizar por WhatsApp</a>
+      <a class="boton linea-blanca" href="#proyectos">Ver proyectos</a>
+    </div>
+  </div>
+  <div class="hero-telefonos" aria-hidden="true">
+    <img class="tel tel-1" src="img/cel-detallitos.webp" alt="" width="520" height="1125">
+    <img class="tel tel-2" src="img/cel-uyu.webp" alt="" width="520" height="1125" fetchpriority="high">
+    <img class="tel tel-3" src="img/cel-kola.webp" alt="" width="520" height="1125">
+  </div>
+</section>
+
+<!-- 2. ENFOQUE: una frase que se enciende palabra por palabra con el scroll -->
+<section class="enfoque claro">
+  <p class="frase js-frase">Tus clientes ya te encuentran en TikTok. Lo que te falta es un lugar donde vean todo lo que vendes y te pidan con un toque, sin preguntar «¿precio?» en cada video.</p>
+</section>
+
+<!-- 3. PROYECTOS: cada tarjeta abre su caso de estudio (la foto crece con View Transitions) -->
+<section class="proyectos oscuro" id="proyectos">
+  <h2 class="titulo-seccion js-settle"><span class="linea">Proyectos</span></h2>
+
+  <a class="proyecto" href="proyectos/detallitos.html">
+    <div class="proyecto-foto"><img src="img/detallitos.webp" alt="Detallitos A&amp;F en la computadora: un ramo K-pop en un marco de arco" width="1440" height="900" loading="lazy" style="view-transition-name: foto-detallitos"></div>
+    <div class="proyecto-info">
+      <p class="etiqueta lima-fondo">Clienta real · en uso</p>
+      <h3>Detallitos A&amp;F</h3>
+      <p>Catálogo de ramos hechos a mano. Cada ramo en pantalla completa y el pedido llega por WhatsApp ya armado, con el link a la foto.</p>
+      <span class="ver">Ver el caso <span class="flecha" aria-hidden="true">→</span></span>
+    </div>
+  </a>
+
+  <a class="proyecto" href="proyectos/kola.html">
+    <div class="proyecto-foto"><img src="img/kola.webp" alt="Kola: una botellita de vidrio en 3D sobre fondo oscuro" width="1280" height="800" loading="lazy" style="view-transition-name: foto-kola"></div>
+    <div class="proyecto-info">
+      <p class="etiqueta">Demo de portafolio</p>
+      <h3>Kola</h3>
+      <p>Página de lanzamiento para una bebida: la botella en 3D gira y cambia de sabor mientras bajas.</p>
+      <span class="ver">Ver el caso <span class="flecha" aria-hidden="true">→</span></span>
+    </div>
+  </a>
+
+  <a class="proyecto" href="proyectos/uyu.html">
+    <div class="proyecto-foto"><img src="img/uyu.webp" alt="Uyu: la polera del modelo cambia de color justo en el borde entre dos láminas" width="1280" height="800" loading="lazy" style="view-transition-name: foto-uyu"></div>
+    <div class="proyecto-info">
+      <p class="etiqueta">Demo de portafolio</p>
+      <h3>Uyu</h3>
+      <p>Catálogo de poleras: al pasar de un color a otro, la polera cambia como una cortina. Pedido por WhatsApp con precio por mayor.</p>
+      <span class="ver">Ver el caso <span class="flecha" aria-hidden="true">→</span></span>
+    </div>
+  </a>
+
+  <div class="tambien">
+    <h3>También programo apps, juegos e IA</h3>
+    <ul>
+      <li><a href="https://github.com/Nobody2077/inventario-tienda-flutter"><b>Inventario Tienda</b> App para el mostrador de una tienda de ropa, en uso</a></li>
+      <li><a href="https://github.com/Nobody2077/Bitacora_movil"><b>Bitácora RPG</b> Mi vida organizada como un juego de rol</a></li>
+      <li><a href="https://github.com/Nobody2077/asistente-virtual"><b>Tami</b> Asistente con avatar 3D y voz, sin internet</a></li>
+      <li><a href="https://github.com/Nobody2077/escuadron-bigotes"><b>Escuadrón Bigotes</b> Juego de aviones para celular</a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 4. SERVICIOS: tipos de proyecto, sin precios -->
+<section class="servicios claro" id="servicios">
+  <h2 class="titulo-seccion js-settle"><span class="linea">Qué puedo hacer</span><span class="linea">por tu negocio</span></h2>
+  <ol class="lista-servicios">
+    <li>
+      <h3>Página para tu negocio</h3>
+      <p>Lo que ofreces, tu horario, cómo llegar y un botón de WhatsApp. Para que te encuentren y te escriban.</p>
+    </li>
+    <li>
+      <h3>Catálogo con pedido por WhatsApp</h3>
+      <p>Tus productos con foto. El cliente elige y el mensaje te llega armado. Ejemplos: <a href="proyectos/detallitos.html">Detallitos</a> y <a href="proyectos/uyu.html">Uyu</a>.</p>
+    </li>
+    <li>
+      <h3>App web a medida</h3>
+      <p>Un sistema para tu negocio: inventario, reservas o registros. Funciona en el navegador del celular y de la computadora.</p>
+    </li>
+    <li class="pronto">
+      <h3>Bots <span class="etiqueta">Pronto</span></h3>
+      <p>Respuestas automáticas para WhatsApp y Telegram.</p>
+    </li>
+  </ol>
+  <div class="servicios-pie">
+    <p>No tengo precios fijos: cada negocio es distinto. Cuéntame qué necesitas y te cotizo.</p>
+    <a class="boton negro js-whatsapp" href="#contacto">Cotizar por WhatsApp</a>
+  </div>
+</section>
+
+<!-- 5. PROCESO: la barra se llena con el scroll y los pasos aparecen en orden -->
+<section class="proceso oscuro">
+  <div class="proceso-escena">
+    <h2 class="titulo-seccion js-settle"><span class="linea">Cómo trabajamos</span></h2>
+    <div class="barra" aria-hidden="true"><span class="barra-llena"></span></div>
+    <ol class="pasos">
+      <li class="paso"><span class="num">1</span><h3>Conversamos</h3><p>Por WhatsApp: qué vendes, a quién y qué páginas te gustan.</p></li>
+      <li class="paso"><span class="num">2</span><h3>Diseño</h3><p>Te muestro cómo se verá antes de programar, y lo ajustamos juntos.</p></li>
+      <li class="paso"><span class="num">3</span><h3>Programo y pruebo</h3><p>Con tus fotos reales, en celular y computadora.</p></li>
+      <li class="paso"><span class="num">4</span><h3>Publico y te enseño</h3><p>Te dejo el link listo para tu biografía y te explico cómo pedir cambios.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 6. HERRAMIENTAS: anillo 3D de logos que gira en el sentido del scroll -->
+<section class="herramientas claro">
+  <h2 class="titulo-seccion js-settle"><span class="linea">Con qué construyo</span></h2>
+  <div class="anillo-escena">
+    <ul class="anillo" aria-label="Lenguajes y herramientas">
+      <li><img src="img/iconos/html5.svg" alt="HTML"></li>
+      <li><img src="img/iconos/css.svg" alt="CSS"></li>
+      <li><img src="img/iconos/javascript.svg" alt="JavaScript"></li>
+      <li><img src="img/iconos/greensock.svg" alt="GSAP"></li>
+      <li><img src="img/iconos/threedotjs.svg" alt="Three.js"></li>
+      <li><img src="img/iconos/nodedotjs.svg" alt="Node.js"></li>
+      <li><img src="img/iconos/php.svg" alt="PHP"></li>
+      <li><img src="img/iconos/laravel.svg" alt="Laravel"></li>
+      <li><img src="img/iconos/mysql.svg" alt="MySQL"></li>
+      <li><img src="img/iconos/sqlite.svg" alt="SQLite"></li>
+      <li><img src="img/iconos/flutter.svg" alt="Flutter"></li>
+      <li><img src="img/iconos/dart.svg" alt="Dart"></li>
+      <li><img src="img/iconos/kotlin.svg" alt="Kotlin"></li>
+      <li><img src="img/iconos/android.svg" alt="Android"></li>
+      <li><img src="img/iconos/python.svg" alt="Python"></li>
+      <li><img src="img/iconos/godotengine.svg" alt="Godot"></li>
+      <li><img src="img/iconos/blender.svg" alt="Blender"></li>
+      <li><img src="img/iconos/arduino.svg" alt="Arduino"></li>
+      <li><img src="img/iconos/git.svg" alt="Git"></li>
+      <li><img src="img/iconos/github.svg" alt="GitHub"></li>
+      <li><img src="img/iconos/netlify.svg" alt="Netlify"></li>
+    </ul>
+  </div>
+  <p class="herramientas-texto">HTML, CSS y JavaScript para la web. Flutter y Kotlin para apps. Python para IA. Godot y Blender para juegos.</p>
+</section>
+
+<!-- 7. CONTACTO -->
+<section class="contacto oscuro" id="contacto">
+  <h2 class="titulo-gigante js-settle"><span class="linea">Hablemos</span></h2>
+  <p class="contacto-bajada">Cuéntame de tu negocio y te cotizo sin compromiso.</p>
+  <a class="boton lima grande js-whatsapp" href="#contacto">Escribirme por WhatsApp</a>
+  <ul class="redes js-redes" aria-label="Mis redes"></ul>
+
+  <div class="preguntas">
+    <h3>Preguntas frecuentes</h3>
+    <details>
+      <summary>¿Cuánto cuesta una página?</summary>
+      <p>Depende de lo que necesites: no es lo mismo una página con tu información que un catálogo con pedidos. Escríbeme y te paso una cotización.</p>
+    </details>
+    <details>
+      <summary>¿Tengo que pagar dominio o hosting?</summary>
+      <p>Para empezar, no: publico tu página gratis con un link propio. Si después quieres tu propio .com, te ayudo a comprarlo y conectarlo.</p>
+    </details>
+    <details>
+      <summary>¿Se ve bien en el celular?</summary>
+      <p>Sí. Diseño primero para el celular, porque ahí llegan tus clientes desde TikTok, y lo pruebo también en la computadora.</p>
+    </details>
+  </div>
+</section>
+</main>
+
+<footer class="pie">
+  <p>© 2026 Juan Yujra · Hecho a mano con HTML, CSS y GSAP</p>
+  <p><a href="https://github.com/Nobody2077">github.com/Nobody2077</a></p>
+</footer>
+
+<script src="js/vendor/gsap.min.js" defer></script>
+<script src="js/vendor/ScrollTrigger.min.js" defer></script>
+<script src="js/redes.js" defer></script>
+<script src="js/main.js" defer></script>
+</body>
+</html>
