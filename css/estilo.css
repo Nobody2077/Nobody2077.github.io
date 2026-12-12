@@ -157,6 +157,9 @@ section > * { max-width: var(--max); margin-inline: auto; }
 .tel-4, .tel-5 { z-index: -1; opacity: .9; }
 .tel-4 { transform: translate(-178%, -40%) rotate(-12deg) scale(.86); }
 .tel-5 { transform: translate(78%, -40%) rotate(12deg) scale(.86); }
+/* el sexto (Nácar) va más atrás todavía, en el hueco entre el texto y los teléfonos */
+.tel-6 { z-index: -2; opacity: .85; transform: translate(-236%, -36%) rotate(-17deg) scale(.74); }
+@media (max-width: 1200px) { .tel-6 { display: none; } }   /* en pantallas angostas taparía el texto */
 
 @media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; grid-template-rows: none; padding-bottom: 0; gap: 8px; }
@@ -165,7 +168,7 @@ section > * { max-width: var(--max); margin-inline: auto; }
   .tel-2 { transform: translate(-50%, 0); }
   .tel-1 { transform: translate(-128%, 26px) rotate(-7deg); }
   .tel-3 { transform: translate(28%, 26px) rotate(7deg); }
-  .tel-4, .tel-5 { display: none; }   /* en el celular no entran */
+  .tel-4, .tel-5, .tel-6 { display: none; }   /* en el celular no entran */
 }
 
 /* ---------- 2. Enfoque ---------- */
