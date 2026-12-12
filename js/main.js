@@ -134,16 +134,118 @@ if (animar) {
     });
   });
 
-  // ---------- Portada: textos y teléfonos entran una vez ----------
+  // ---------- Portada: los teléfonos se reparten como cartas (solo la PRIMERA visita) ----------
+  // Inspirado en el arco de tarjetas de «Reelmark» (MotionSites). Reglas: corta, sin pantalla de carga,
+  // se salta tocando o haciendo scroll, y una sola vez por visita (sessionStorage).
   seguro('portada', () => {
     if (!document.querySelector('.hero')) return;
     gsap.to('.hero .entra', { opacity: 1, y: 0, duration: 0.8, ease: EASE, stagger: 0.08, delay: 0.45 });
-    const tels = gsap.utils.toArray('.tel');
-    gsap.from(tels, { y: 140, opacity: 0, duration: 1.1, ease: EASE, stagger: 0.1, delay: 0.3, clearProps: 'opacity' });
-    // al bajar, los teléfonos suben un poco más rápido que la página (profundidad)
-    gsap.to('.hero-telefonos', {
-      yPercent: -14, ease: 'none',
-      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
+    // solo los teléfonos que se ven (en el celular 3 de 6 están ocultos)
+    const tels = gsap.utils.toArray('.tel').filter((t) => t.offsetParent !== null);
+    const centro = document.querySelector('.tel-2');
+    let yaVista = false;
+    try { yaVista = sessionStorage.getItem('intro-cartas') === '1'; sessionStorage.setItem('intro-cartas', '1'); } catch (e) { /* modo privado */ }
+
+    // La intro NO toca el transform del CSS (que ubica cada teléfono): mueve sus propias variables
+    // --ix/--iy/--ir/--is, que el CSS suma con las propiedades sueltas translate/rotate/scale.
+    // Al terminar todas valen 0 (o 1), así que no queda nada que limpiar.
+    if (yaVista) {   // segunda vez en la visita: una entrada discreta y ya
+      gsap.from(tels, { opacity: 0, '--iy': '24px', duration: 0.6, ease: EASE, stagger: 0.04, clearProps: 'opacity' });
+      return;
+    }
+    // ¿Cuánto le falta a cada teléfono para quedar encima del del centro? (se mide antes de mover nada)
+    const c = centro.getBoundingClientRect();
+    const falta = tels.map((t) => {
+      const r = t.getBoundingClientRect();
+      return { x: c.left + c.width / 2 - (r.left + r.width / 2), y: c.top + c.height / 2 - (r.top + r.height / 2) };
+    });
+    const giro = (i) => ((i % 2 ? 4 : -3) + i * 0.7) + 'deg';           // un mazo «a mano», no perfecto
+    const desdeCentro = (el) => Math.abs(tels.indexOf(el) - tels.indexOf(centro)); // 0 centro, 1 vecinos...
+
+    gsap.set(tels, {
+      '--ix': (i) => falta[i].x + 'px', '--iy': (i) => falta[i].y + 120 + 'px',
+      '--ir': giro, '--is': 0.92, opacity: 0,
+      zIndex: (i, el) => (el === centro ? 5 : 4 - desdeCentro(el)),    // en el mazo, Uyu arriba
+    });
+    const tl = gsap.timeline({ delay: 0.15 });
+    tl.to(tels, { '--iy': (i) => falta[i].y + 'px', opacity: 1, duration: 0.5, ease: 'power3.out' })   // 1) el mazo sube
+      .to(tels, {                                                                                       // 2) y se reparte
+        '--ix': '0px', '--iy': '0px', '--ir': '0deg', '--is': 1,
+        duration: 0.95, ease: 'expo.out', stagger: (i, el) => desdeCentro(el) * 0.06,
+      }, 0.5)
+      .set(tels, { clearProps: 'opacity,zIndex' });
+
+    // saltar: si tocan, hacen scroll o usan el teclado, termina al instante
+    const eventos = ['pointerdown', 'wheel', 'touchstart', 'keydown'];
+    const saltar = () => { tl.progress(1); quitar(); };
+    const quitar = () => eventos.forEach((ev) => removeEventListener(ev, saltar));
+    eventos.forEach((ev) => addEventListener(ev, saltar, { passive: true }));
+    tl.eventCallback('onComplete', quitar);
+  });
+
+  // ---------- Entrar al teléfono: al bajar, el de Uyu crece hasta llenar la pantalla ----------
+  // Inspirado en «Laptop Portfolio» (MotionSites). Solo transform/opacity: lo mueve la tarjeta gráfica.
+  // El zoom usa las propiedades sueltas translate/scale (con variables CSS) para no pisar el transform
+  // que ubica cada teléfono.
+  seguro('entrar', () => {
+    const hero = document.querySelector('.hero');
+    const tel = document.querySelector('.tel-2');
+    if (!hero || !tel) return;
+    const otros = () => gsap.utils.toArray('.tel:not(.tel-2)');
+    const textos = '.hero-texto > *';
+
+    const mm = gsap.matchMedia();
+
+    // PC: «pin falso» (sin pin real, para que no quede una pantalla negra muerta después del fundido).
+    // La portada sube normal; el teléfono baja lo mismo (--dy, lineal) y además viaja al centro de la
+    // pantalla (--dx/--cy, suave) mientras crece hasta cubrirla.
+    mm.add('(min-width: 901px)', () => {
+      const medir = () => {   // centro visible del teléfono en la portada (offset*: sin contar animaciones)
+        const caja = tel.parentElement.getBoundingClientRect(), h = hero.getBoundingClientRect();
+        return {
+          dx: innerWidth / 2 - (caja.left - h.left + tel.offsetLeft),
+          cy: innerHeight / 2 - (caja.top - h.top + tel.offsetTop),
+          s: Math.max(innerWidth / tel.offsetWidth, innerHeight / tel.offsetHeight) * 1.25, // cubre la pantalla y sobra
+        };
+      };
+      let m = medir();
+      const tl = gsap.timeline({
+        scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.5,
+          invalidateOnRefresh: true, onRefreshInit: () => { m = medir(); } },
+      });
+      tl.fromTo(tel, { '--dy': '0px' }, { '--dy': () => hero.offsetHeight + 'px', ease: 'none', duration: 1 }, 0) // lineal: si no, «flota»
+        .to(textos, { opacity: 0, ease: 'power1.in', duration: 0.3, stagger: 0.02 }, 0)
+        // OJO: con scale de GSAP escribiría un transform y apagaría translate/rotate/scale sueltos
+        // (el teléfono quedaría congelado). Por eso se usa la variable --s.
+        .fromTo(otros(), { '--s': 1 }, { opacity: 0, '--s': 0.9, ease: 'power2.in', duration: 0.3 }, 0)
+        .fromTo(tel, { '--dx': '0px', '--cy': '0px', '--s': 1 }, {
+          '--dx': () => m.dx + 'px', '--cy': () => m.cy + 'px', '--s': () => m.s, ease: 'power2.inOut', duration: 0.42,
+        }, 0.03)   // cubre todo antes de que Proyectos alcance a asomarse por los costados
+        .to(tel, { opacity: 0, ease: 'none', duration: 0.22 }, 0.78);   // la pantalla se funde y deja ver Proyectos
+      return () => gsap.set([tel, ...otros(), textos], { clearProps: 'all' });
+    });
+
+    // Celular: NO se fija la sección (la barra del navegador cambia el alto y da tirones). «Pin falso»:
+    // mientras la página sube, el teléfono baja EXACTAMENTE lo mismo, así parece quieto en el centro.
+    mm.add('(max-width: 900px)', () => {
+      const caja = tel.parentElement;
+      const recorrido = () => innerHeight * 0.75;                       // cuánto scroll dura el efecto
+      const centrar = () => -(tel.offsetTop + tel.offsetHeight / 2 - caja.offsetHeight / 2); // del centro de la caja al del teléfono
+      const cubre = () => Math.max(innerWidth / tel.offsetWidth, innerHeight / tel.offsetHeight) * 1.2;
+      // mientras el teléfono tapa la pantalla, Proyectos esperaría escondido debajo y su título pasaría
+      // sin verse: se le agrega aire arriba igual a lo que dura el efecto, y llega justo al fundido
+      const proyectos = document.querySelector('.proyectos');
+      const espacio = () => { if (proyectos) proyectos.style.marginTop = recorrido() * 0.85 + 'px'; };
+      espacio();
+      const tl = gsap.timeline({
+        scrollTrigger: { trigger: caja, start: 'center center', end: () => '+=' + recorrido(), scrub: 0.3,
+          invalidateOnRefresh: true, onRefreshInit: espacio },
+      });
+      tl.fromTo(tel, { '--dy': '0px' }, { '--dy': () => recorrido() + centrar() + 'px', ease: 'none', duration: 1 }, 0) // lineal: si no, «flota»
+        .fromTo(otros(), { '--s': 1 }, { opacity: 0, '--s': 0.9, ease: 'power2.in', duration: 0.3 }, 0)
+        .fromTo(tel, { '--s': 1 }, { '--s': cubre, ease: 'power2.inOut', duration: 0.75 }, 0.05)
+        .to(tel, { opacity: 0, ease: 'none', duration: 0.22 }, 0.78);
+      return () => { gsap.set([tel, ...otros()], { clearProps: 'all' }); if (proyectos) proyectos.style.marginTop = ''; };
     });
   });
 
