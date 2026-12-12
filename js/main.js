@@ -9,9 +9,9 @@ const CONTACTO = {
   mensaje: 'Hola Juan, vi tu portafolio y quiero cotizar una página para mi negocio.',
   redes: [
     { red: 'github',    nombre: 'GitHub',    url: 'https://github.com/Nobody2077' },
-    { red: 'tiktok',    nombre: 'TikTok',    url: '' },
+    { red: 'tiktok',    nombre: 'TikTok',    url: 'https://www.tiktok.com/@nobbodii' },
     { red: 'instagram', nombre: 'Instagram', url: '' },
-    { red: 'linkedin',  nombre: 'LinkedIn',  url: '' },
+    { red: 'linkedin',  nombre: 'LinkedIn',  url: 'https://www.linkedin.com/in/juancristianyujraquispe/' },
     { red: 'facebook',  nombre: 'Facebook',  url: '' },
     { red: 'correo',    nombre: 'Correo',    url: '' },   // 'mailto:tu@correo.com'
   ],
