@@ -131,8 +131,7 @@ section > * { max-width: var(--max); margin-inline: auto; }
   display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto 1fr; align-content: center; column-gap: 40px;
   padding-top: calc(var(--nav) + 48px); padding-bottom: 64px;
   max-width: none;
-  /* el teléfono que crece al bajar debe poder salir por abajo y quedar ENCIMA de Proyectos;
-     de lado se sigue recortando para que no aparezca scroll horizontal */
+  /* los teléfonos de las puntas se salen de lado: se recortan para que no aparezca scroll horizontal */
   overflow-x: clip; overflow-y: visible; position: relative; z-index: 1;
 }
 .hero > * { max-width: none; margin: 0; }
@@ -149,23 +148,16 @@ section > * { max-width: var(--max); margin-inline: auto; }
   width: clamp(150px, min(14.5vw, 25vh), 290px); aspect-ratio: 520 / 1125;
   border-radius: clamp(20px, 2.4vw, 34px);
   box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .08);
-  /* main.js anima variables (intro de cartas: --i*; entrar al teléfono: --z*, --o*).
-     Van en las propiedades sueltas translate/rotate/scale, que se SUMAN al transform de cada lugar:
-     así nunca se pisa la posición del teléfono. */
-  translate: calc(var(--ix, 0px) + var(--dx, 0px)) calc(var(--iy, 0px) + var(--dy, 0px) + var(--cy, 0px));
+  /* la intro de cartas (main.js) anima --ix/--iy/--ir/--is. Van en las propiedades sueltas
+     translate/rotate/scale, que se SUMAN al transform de cada lugar: así nunca se pisa la posición. */
+  translate: var(--ix, 0px) var(--iy, 0px);
   rotate: var(--ir, 0deg);
-  scale: calc(var(--is, 1) * var(--s, 1));
-  --op: 1; opacity: calc(var(--op) * var(--oo, 1));
-  --s: var(--os, 1);
+  scale: var(--is, 1);
+  --op: 1; opacity: var(--op);
 }
 /* La clase tel-N es el LUGAR, no el teléfono: al barajar, main.js le cambia la clase a cada uno y el
-   CSS lo lleva a su nuevo sitio. El zoom de «entrar al teléfono» se lo lleva el que esté en tel-2:
-   la caja define --z* y solo el del centro las usa. */
-.tel-2 {
-  z-index: 2; transform: translate(-50%, -50%);
-  --dx: var(--zdx, 0px); --dy: var(--zdy, 0px); --cy: var(--zcy, 0px); --s: var(--zs, 1);
-  opacity: var(--zo, 1);
-}
+   CSS lo lleva a su nuevo sitio. */
+.tel-2 { z-index: 2; transform: translate(-50%, -50%); }
 .tel-1 { transform: translate(-112%, -44%) rotate(-7deg); }
 .tel-3 { transform: translate(12%, -44%) rotate(7deg); }
 /* los de las puntas: más chicos y detrás */
@@ -175,7 +167,7 @@ section > * { max-width: var(--max); margin-inline: auto; }
 .tel-5 { transform: translate(78%, -40%) rotate(12deg) scale(.86); }
 /* el sexto va más atrás todavía, en el hueco entre el texto y los teléfonos */
 .tel-6 { z-index: -2; --op: .85; transform: translate(-236%, -36%) rotate(-17deg) scale(.74); }
-/* solo mientras barajan hay transición (si estuviera siempre, el zoom con scroll llegaría tarde) */
+/* solo mientras barajan hay transición (si estuviera siempre, la intro de cartas llegaría con retraso) */
 .hero-telefonos.barajando .tel { transition: transform .8s cubic-bezier(.65, 0, .35, 1), opacity .5s ease; }
 /* en pantallas angostas el sexto taparía el texto: invisible, pero sigue en la ronda (sin display:none,
    que no se puede animar y lo haría aparecer de golpe) */
@@ -183,7 +175,7 @@ section > * { max-width: var(--max); margin-inline: auto; }
 
 @media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; grid-template-rows: none; padding-bottom: 0; gap: 8px; }
-  .hero-telefonos { grid-column: 1; grid-row: auto; height: 380px; margin-inline: calc(var(--margen) * -1); } /* sin overflow: el zoom al entrar debe poder salir de la caja; recorta la portada */
+  .hero-telefonos { grid-column: 1; grid-row: auto; height: 380px; margin-inline: calc(var(--margen) * -1); } /* sin overflow propio: recorta la portada */
   .tel { width: 168px; top: 30px; }
   .tel-2 { transform: translate(-50%, 0); }
   .tel-1 { transform: translate(-128%, 26px) rotate(-7deg); }

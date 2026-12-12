@@ -136,26 +136,17 @@ if (animar) {
 
   // ---------- La pila baraja sola: el del centro se va a un lado y entra otro ----------
   // La clase tel-N es el LUGAR. Cambiar la clase mueve el teléfono (el CSS tiene la transición).
-  // Pausa solo si la persona ya bajó o cambió de pestaña. (Antes también pausaba con el mouse encima,
-  // pero en PC la zona de los teléfonos es media pantalla: el mouse casi siempre quedaba ahí y no barajaba.)
+  // Pausa solo si los teléfonos no se ven (la persona bajó) o cambió de pestaña: no gasta batería en vano.
+  // (No pausa con el mouse encima: en PC la zona de los teléfonos es media pantalla y casi nunca barajaba.)
   function barajar(espera) {
     const caja = document.querySelector('.hero-telefonos');
     if (!caja) return;
     const LUGARES = ['tel-6', 'tel-4', 'tel-1', 'tel-2', 'tel-3', 'tel-5'];   // de izquierda a derecha
     const tels = [...caja.querySelectorAll('.tel')];
-    let apagar;
-    // Si la persona baja a MITAD de una baraja, el zoom tomaría al teléfono todavía en viaje (inclinado,
-    // a medio camino) y los demás tardarían en irse. Al quitar la clase se cortan las transiciones y
-    // cada teléfono salta a su lugar final antes de crecer.
-    addEventListener('scroll', () => {
-      if (scrollY > 4 && caja.classList.contains('barajando')) {
-        clearTimeout(apagar);
-        tels.forEach((t) => t.getAnimations().forEach((a) => { if (a instanceof CSSTransition) a.finish(); }));
-        caja.classList.remove('barajando');
-      }
-    }, { passive: true });
+    let apagar, seVe = true;
+    new IntersectionObserver(([e]) => { seVe = e.isIntersecting; }).observe(caja);
     const paso = () => {
-      if (document.hidden || scrollY > 4) return;
+      if (document.hidden || !seVe) return;
       caja.classList.add('barajando');
       tels.forEach((t) => {
         const i = LUGARES.findIndex((l) => t.classList.contains(l));
@@ -216,71 +207,6 @@ if (animar) {
     const quitar = () => eventos.forEach((ev) => removeEventListener(ev, saltar));
     eventos.forEach((ev) => addEventListener(ev, saltar, { passive: true }));
     tl.eventCallback('onComplete', () => { quitar(); barajar(1.2); });
-  });
-
-  // ---------- Entrar al teléfono: al bajar, el de Uyu crece hasta llenar la pantalla ----------
-  // Inspirado en «Laptop Portfolio» (MotionSites). Solo transform/opacity: lo mueve la tarjeta gráfica.
-  // El zoom usa las propiedades sueltas translate/scale (con variables CSS) para no pisar el transform
-  // que ubica cada teléfono.
-  seguro('entrar', () => {
-    const hero = document.querySelector('.hero');
-    const caja = document.querySelector('.hero-telefonos');
-    if (!hero || !caja) return;
-    // Todos los teléfonos miden lo mismo y tienen la misma ancla, así que cualquiera sirve para medir.
-    const t0 = () => caja.querySelector('.tel');
-    const textos = '.hero-texto > *';
-    const mm = gsap.matchMedia();
-    // El zoom crece desde el centro de la caja del teléfono, pero lo que se VE está corrido (el transform
-    // lo mueve medio ancho). Por eso al crecer hay que compensar: (escala - 1) × medio ancho.
-
-    // PC: «pin falso». La portada sube normal; el teléfono baja lo mismo (--zdy, lineal) y además viaja al
-    // centro de la pantalla (--zdx/--zcy) mientras crece hasta cubrirla.
-    mm.add('(min-width: 901px)', () => {
-      const medir = () => {
-        const t = t0(), c = caja.getBoundingClientRect(), h = hero.getBoundingClientRect();
-        const s = Math.max(innerWidth / t.offsetWidth, innerHeight / t.offsetHeight) * 1.25; // cubre y sobra
-        return {
-          s,
-          dx: innerWidth / 2 - (c.left - h.left + t.offsetLeft) + (s - 1) * t.offsetWidth / 2,
-          cy: innerHeight / 2 - (c.top - h.top + t.offsetTop) + (s - 1) * t.offsetHeight / 2,
-        };
-      };
-      let m = medir();
-      const tl = gsap.timeline({
-        scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.5,
-          invalidateOnRefresh: true, onRefreshInit: () => { m = medir(); } },
-      });
-      tl.fromTo(caja, { '--zdy': '0px' }, { '--zdy': () => hero.offsetHeight + 'px', ease: 'none', duration: 1 }, 0) // lineal: si no, «flota»
-        .to(textos, { opacity: 0, ease: 'power1.in', duration: 0.3, stagger: 0.02 }, 0)
-        .fromTo(caja, { '--oo': 1, '--os': 1 }, { '--oo': 0, '--os': 0.9, ease: 'power2.in', duration: 0.3 }, 0) // los demás se van
-        .fromTo(caja, { '--zdx': '0px', '--zcy': '0px', '--zs': 1 }, {
-          '--zdx': () => m.dx + 'px', '--zcy': () => m.cy + 'px', '--zs': () => m.s, ease: 'power2.inOut', duration: 0.42,
-        }, 0.03)   // cubre todo antes de que Proyectos alcance a asomarse por los costados
-        .fromTo(caja, { '--zo': 1 }, { '--zo': 0, ease: 'none', duration: 0.22 }, 0.78);   // se funde y deja ver Proyectos
-      return () => gsap.set([caja, textos], { clearProps: 'all' });
-    });
-
-    // Celular: NO se fija la sección (la barra del navegador cambia el alto y da tirones). Mismo «pin falso».
-    mm.add('(max-width: 900px)', () => {
-      const recorrido = () => innerHeight * 0.75;                        // cuánto scroll dura el efecto
-      const centrar = () => -(t0().offsetTop + t0().offsetHeight / 2 - caja.offsetHeight / 2);
-      const cubre = () => Math.max(innerWidth / t0().offsetWidth, innerHeight / t0().offsetHeight) * 1.2;
-      // mientras el teléfono tapa la pantalla, el título de Proyectos pasaría sin verse: se le da aire arriba
-      const proyectos = document.querySelector('.proyectos');
-      const espacio = () => { if (proyectos) proyectos.style.marginTop = recorrido() * 0.85 + 'px'; };
-      espacio();
-      const tl = gsap.timeline({
-        scrollTrigger: { trigger: caja, start: 'center center', end: () => '+=' + recorrido(), scrub: 0.3,
-          invalidateOnRefresh: true, onRefreshInit: espacio },
-      });
-      tl.fromTo(caja, { '--zdy': '0px' }, { '--zdy': () => recorrido() + centrar() + 'px', ease: 'none', duration: 1 }, 0)
-        .fromTo(caja, { '--oo': 1, '--os': 1 }, { '--oo': 0, '--os': 0.9, ease: 'power2.in', duration: 0.3 }, 0)
-        .fromTo(caja, { '--zs': 1, '--zdx': '0px' }, {
-          '--zs': () => cubre(), '--zdx': () => (cubre() - 1) * t0().offsetWidth / 2 + 'px', ease: 'power2.inOut', duration: 0.75,
-        }, 0.05)
-        .fromTo(caja, { '--zo': 1 }, { '--zo': 0, ease: 'none', duration: 0.22 }, 0.78);
-      return () => { gsap.set(caja, { clearProps: 'all' }); if (proyectos) proyectos.style.marginTop = ''; };
-    });
   });
 
   // ---------- La frase que se enciende palabra por palabra ----------
