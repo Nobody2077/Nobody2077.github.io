@@ -79,7 +79,7 @@ section > * { max-width: var(--max); margin-inline: auto; }
   letter-spacing: -.035em;
   text-wrap: balance;
 }
-.titulo-hero { font-size: clamp(2.5rem, 6.2vw, 6.4rem); line-height: .95; grid-column: 1 / -1; align-self: end; }
+.titulo-hero { font-size: clamp(2.6rem, 8vw, 8.5rem); line-height: .95; grid-column: 1 / -1; align-self: end; }
 .titulo-seccion { font-size: clamp(2.4rem, 6.4vw, 5.6rem); line-height: .95; margin-bottom: clamp(40px, 6vw, 80px); }
 .titulo-gigante { font-size: clamp(3rem, 12.4vw, 12.5rem); line-height: .9; text-transform: uppercase; color: var(--lima); }
 .linea { display: block; }
@@ -152,6 +152,11 @@ section > * { max-width: var(--max); margin-inline: auto; }
 .tel-2 { z-index: 2; transform: translate(-50%, -50%); }
 .tel-1 { transform: translate(-112%, -44%) rotate(-7deg); }
 .tel-3 { transform: translate(12%, -44%) rotate(7deg); }
+/* los de las puntas: más chicos y detrás */
+.hero-telefonos { isolation: isolate; }
+.tel-4, .tel-5 { z-index: -1; opacity: .9; }
+.tel-4 { transform: translate(-178%, -40%) rotate(-12deg) scale(.86); }
+.tel-5 { transform: translate(78%, -40%) rotate(12deg) scale(.86); }
 
 @media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; grid-template-rows: none; padding-bottom: 0; gap: 8px; }
@@ -160,6 +165,7 @@ section > * { max-width: var(--max); margin-inline: auto; }
   .tel-2 { transform: translate(-50%, 0); }
   .tel-1 { transform: translate(-128%, 26px) rotate(-7deg); }
   .tel-3 { transform: translate(28%, 26px) rotate(7deg); }
+  .tel-4, .tel-5 { display: none; }   /* en el celular no entran */
 }
 
 /* ---------- 2. Enfoque ---------- */
