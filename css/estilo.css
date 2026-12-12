@@ -139,9 +139,6 @@ section > * { max-width: var(--max); margin-inline: auto; }
 .hero-texto { display: contents; }   /* sus hijos entran directo a la grilla de la portada */
 .hero-texto > *:not(h1) { grid-column: 1; }
 .hero-bajada { max-width: 34ch; margin-top: 28px; color: var(--gris-osc); font-size: clamp(1.0625rem, 1.4vw, 1.25rem); }
-.hero-prueba { margin-top: 20px; font-size: .9375rem; color: var(--gris-osc); }
-.hero-prueba a { color: var(--blanco); font-weight: 700; }
-.punto { display: inline-block; vertical-align: .05em; margin-right: 8px; width: 9px; height: 9px; border-radius: 50%; background: var(--lima); box-shadow: 0 0 0 4px rgba(200, 245, 60, .18); flex: none; }
 .hero-botones { margin-top: 36px; display: flex; flex-wrap: wrap; align-items: center; align-self: start; gap: 12px; }
 .hero-telefonos { align-self: start; }
 
@@ -151,33 +148,48 @@ section > * { max-width: var(--max); margin-inline: auto; }
   width: clamp(150px, 13vw, 200px); aspect-ratio: 520 / 1125;
   border-radius: clamp(20px, 2.4vw, 34px);
   box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .08);
-  /* main.js anima estas variables (intro de cartas: --i*; entrar al teléfono: --dx/--dy/--s).
-     Van en las propiedades sueltas translate/rotate/scale, que se SUMAN al transform de abajo:
-     así nunca se pisa el lugar de cada teléfono. */
+  /* main.js anima variables (intro de cartas: --i*; entrar al teléfono: --z*, --o*).
+     Van en las propiedades sueltas translate/rotate/scale, que se SUMAN al transform de cada lugar:
+     así nunca se pisa la posición del teléfono. */
   translate: calc(var(--ix, 0px) + var(--dx, 0px)) calc(var(--iy, 0px) + var(--dy, 0px) + var(--cy, 0px));
   rotate: var(--ir, 0deg);
   scale: calc(var(--is, 1) * var(--s, 1));
+  --op: 1; opacity: calc(var(--op) * var(--oo, 1));
+  --s: var(--os, 1);
 }
-.tel-2 { z-index: 2; transform: translate(-50%, -50%); transform-origin: 0 0; } /* origen = su centro visible: el zoom crece desde ahí */
+/* La clase tel-N es el LUGAR, no el teléfono: al barajar, main.js le cambia la clase a cada uno y el
+   CSS lo lleva a su nuevo sitio. El zoom de «entrar al teléfono» se lo lleva el que esté en tel-2:
+   la caja define --z* y solo el del centro las usa. */
+.tel-2 {
+  z-index: 2; transform: translate(-50%, -50%);
+  --dx: var(--zdx, 0px); --dy: var(--zdy, 0px); --cy: var(--zcy, 0px); --s: var(--zs, 1);
+  opacity: var(--zo, 1);
+}
 .tel-1 { transform: translate(-112%, -44%) rotate(-7deg); }
 .tel-3 { transform: translate(12%, -44%) rotate(7deg); }
 /* los de las puntas: más chicos y detrás */
 .hero-telefonos { isolation: isolate; }
-.tel-4, .tel-5 { z-index: -1; opacity: .9; }
+.tel-4, .tel-5 { z-index: -1; --op: .9; }
 .tel-4 { transform: translate(-178%, -40%) rotate(-12deg) scale(.86); }
 .tel-5 { transform: translate(78%, -40%) rotate(12deg) scale(.86); }
-/* el sexto (Nácar) va más atrás todavía, en el hueco entre el texto y los teléfonos */
-.tel-6 { z-index: -2; opacity: .85; transform: translate(-236%, -36%) rotate(-17deg) scale(.74); }
-@media (max-width: 1200px) { .tel-6 { display: none; } }   /* en pantallas angostas taparía el texto */
+/* el sexto va más atrás todavía, en el hueco entre el texto y los teléfonos */
+.tel-6 { z-index: -2; --op: .85; transform: translate(-236%, -36%) rotate(-17deg) scale(.74); }
+/* solo mientras barajan hay transición (si estuviera siempre, el zoom con scroll llegaría tarde) */
+.hero-telefonos.barajando .tel { transition: transform .8s cubic-bezier(.65, 0, .35, 1), opacity .5s ease; }
+/* en pantallas angostas el sexto taparía el texto: invisible, pero sigue en la ronda (sin display:none,
+   que no se puede animar y lo haría aparecer de golpe) */
+@media (max-width: 1200px) { .tel-6 { --op: 0; } }
 
 @media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; grid-template-rows: none; padding-bottom: 0; gap: 8px; }
   .hero-telefonos { grid-column: 1; grid-row: auto; height: 380px; margin-inline: calc(var(--margen) * -1); } /* sin overflow: el zoom al entrar debe poder salir de la caja; recorta la portada */
   .tel { width: 168px; top: 30px; }
-  .tel-2 { transform: translate(-50%, 0); transform-origin: 0 50%; }
+  .tel-2 { transform: translate(-50%, 0); }
   .tel-1 { transform: translate(-128%, 26px) rotate(-7deg); }
   .tel-3 { transform: translate(28%, 26px) rotate(7deg); }
-  .tel-4, .tel-5, .tel-6 { display: none; }   /* en el celular no entran */
+  /* en el celular solo se ven 3: los demás esperan fuera, a los lados, invisibles */
+  .tel-4, .tel-6 { --op: 0; transform: translate(-206%, 40px) rotate(-12deg) scale(.86); }
+  .tel-5 { --op: 0; transform: translate(106%, 40px) rotate(12deg) scale(.86); }
 }
 
 /* ---------- 2. Enfoque ---------- */
@@ -253,19 +265,44 @@ section > * { max-width: var(--max); margin-inline: auto; }
 .trabajos-cta { text-align: center; }
 .trabajos-cta .titulo-seccion { margin-bottom: 32px; }
 
-/* ---------- 4. Servicios: filas grandes, no tarjetas ---------- */
-.lista-servicios { counter-reset: s; }
+/* ---------- 4. Servicios: tarjetas que se apilan al bajar (técnica «sticky stacking cards») ----------
+   Todo lo pesado lo hace el CSS con position: sticky: cada tarjeta se queda pegada arriba y la siguiente
+   sube y la tapa. Funciona aunque no cargue el JS; main.js solo agrega el achicar/oscurecer la de atrás. */
+.lista-servicios { display: grid; }
 .lista-servicios li {
-  display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px 48px; align-items: baseline;
-  padding-block: clamp(24px, 3vw, 36px); border-top: 1px solid var(--linea-cla);
+  position: sticky; top: calc(var(--nav) + 20px + var(--i, 0) * 14px);   /* cada una 14px más abajo: asoma el borde de la anterior */
+  display: grid; grid-template-columns: auto 1.1fr 1fr; gap: 16px clamp(24px, 4vw, 56px); align-items: start;
+  min-height: clamp(220px, 30svh, 280px); margin-bottom: 28px;
+  padding: clamp(24px, 3.2vw, 44px);
+  background: #fff; border: 1px solid var(--linea-cla); border-radius: clamp(20px, 2.4vw, 32px);
+  box-shadow: 0 -18px 40px -30px rgba(10, 10, 10, .35);
+  transform-origin: 50% 0;
 }
-.lista-servicios li:last-child { border-bottom: 1px solid var(--linea-cla); }
+.lista-servicios li:nth-child(2) { --i: 1; } .lista-servicios li:nth-child(3) { --i: 2; }
+.lista-servicios li:nth-child(4) { --i: 3; } .lista-servicios li:nth-child(5) { --i: 4; }
+.lista-servicios li:nth-child(6) { --i: 5; }
+/* velo negro: main.js sube --velo cuando la tarjeta queda atrás (opacity: lo pinta la tarjeta gráfica) */
+.lista-servicios li::after {
+  content: ''; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+  background: var(--negro); opacity: var(--velo, 0);
+}
+.lista-servicios .serv-num {
+  display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
+  font-weight: 800; font-size: 1.0625rem; font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 0 0 1.5px var(--negro);
+  transition: background-color .5s var(--ease), box-shadow .5s var(--ease);
+}
+.lista-servicios .encendida .serv-num { background: var(--lima); box-shadow: inset 0 0 0 1.5px var(--lima); }
 .lista-servicios h3 { font-size: clamp(1.5rem, 3vw, 2.5rem); font-stretch: 115%; letter-spacing: -.025em; line-height: 1.05; }
 .lista-servicios p { color: var(--gris-cla); max-width: 44ch; }
 .lista-servicios a { color: var(--negro); font-weight: 700; }
 .pronto h3 { color: var(--gris-cla); display: flex; align-items: center; gap: 14px; }
 .pronto .etiqueta { font-stretch: 100%; letter-spacing: .02em; }
-@media (max-width: 760px) { .lista-servicios li { grid-template-columns: 1fr; } }
+.lista-servicios .pronto .serv-num { opacity: .5; }
+@media (max-width: 760px) {
+  .lista-servicios li { grid-template-columns: 1fr; gap: 14px; min-height: 300px; top: calc(var(--nav) + 12px + var(--i, 0) * 10px); }
+  .lista-servicios .serv-num { width: 46px; height: 46px; font-size: .9375rem; }
+}
 .servicios-pie { margin-top: 48px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
 .servicios-pie p { font-size: 1.1875rem; font-weight: 600; max-width: 40ch; }
 

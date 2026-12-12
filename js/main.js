@@ -134,6 +134,31 @@ if (animar) {
     });
   });
 
+  // ---------- La pila baraja sola: el del centro se va a un lado y entra otro ----------
+  // La clase tel-N es el LUGAR. Cambiar la clase mueve el teléfono (el CSS tiene la transición).
+  // Pausa si: la persona ya bajó, tiene el mouse encima o cambió de pestaña.
+  function barajar(espera) {
+    const caja = document.querySelector('.hero-telefonos');
+    if (!caja) return;
+    const LUGARES = ['tel-6', 'tel-4', 'tel-1', 'tel-2', 'tel-3', 'tel-5'];   // de izquierda a derecha
+    const tels = [...caja.querySelectorAll('.tel')];
+    let encima = false, apagar;
+    caja.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') encima = true; });
+    caja.addEventListener('pointerleave', () => { encima = false; });
+    const paso = () => {
+      if (encima || document.hidden || scrollY > 4) return;
+      caja.classList.add('barajando');
+      tels.forEach((t) => {
+        const i = LUGARES.findIndex((l) => t.classList.contains(l));
+        t.classList.replace(LUGARES[i], LUGARES[(i + 1) % LUGARES.length]);   // todos corren un lugar a la derecha
+      });
+      clearTimeout(apagar);
+      apagar = setTimeout(() => caja.classList.remove('barajando'), 900);
+    };
+    // 0,8 s de movimiento + 2,2 s quieto para que se pueda mirar cada plantilla
+    setTimeout(() => { paso(); setInterval(paso, 3000); }, espera * 1000);
+  }
+
   // ---------- Portada: los teléfonos se reparten como cartas (solo la PRIMERA visita) ----------
   // Inspirado en el arco de tarjetas de «Reelmark» (MotionSites). Reglas: corta, sin pantalla de carga,
   // se salta tocando o haciendo scroll, y una sola vez por visita (sessionStorage).
@@ -141,7 +166,7 @@ if (animar) {
     if (!document.querySelector('.hero')) return;
     gsap.to('.hero .entra', { opacity: 1, y: 0, duration: 0.8, ease: EASE, stagger: 0.08, delay: 0.45 });
     // solo los teléfonos que se ven (en el celular 3 de 6 están ocultos)
-    const tels = gsap.utils.toArray('.tel').filter((t) => t.offsetParent !== null);
+    const tels = gsap.utils.toArray('.tel').filter((t) => parseFloat(getComputedStyle(t).opacity) > 0);
     const centro = document.querySelector('.tel-2');
     let yaVista = false;
     try { yaVista = sessionStorage.getItem('intro-cartas') === '1'; sessionStorage.setItem('intro-cartas', '1'); } catch (e) { /* modo privado */ }
@@ -151,6 +176,7 @@ if (animar) {
     // Al terminar todas valen 0 (o 1), así que no queda nada que limpiar.
     if (yaVista) {   // segunda vez en la visita: una entrada discreta y ya
       gsap.from(tels, { opacity: 0, '--iy': '24px', duration: 0.6, ease: EASE, stagger: 0.04, clearProps: 'opacity' });
+      barajar(1.5);
       return;
     }
     // ¿Cuánto le falta a cada teléfono para quedar encima del del centro? (se mide antes de mover nada)
@@ -180,7 +206,7 @@ if (animar) {
     const saltar = () => { tl.progress(1); quitar(); };
     const quitar = () => eventos.forEach((ev) => removeEventListener(ev, saltar));
     eventos.forEach((ev) => addEventListener(ev, saltar, { passive: true }));
-    tl.eventCallback('onComplete', quitar);
+    tl.eventCallback('onComplete', () => { quitar(); barajar(1.2); });
   });
 
   // ---------- Entrar al teléfono: al bajar, el de Uyu crece hasta llenar la pantalla ----------
@@ -189,23 +215,25 @@ if (animar) {
   // que ubica cada teléfono.
   seguro('entrar', () => {
     const hero = document.querySelector('.hero');
-    const tel = document.querySelector('.tel-2');
-    if (!hero || !tel) return;
-    const otros = () => gsap.utils.toArray('.tel:not(.tel-2)');
+    const caja = document.querySelector('.hero-telefonos');
+    if (!hero || !caja) return;
+    // Todos los teléfonos miden lo mismo y tienen la misma ancla, así que cualquiera sirve para medir.
+    const t0 = () => caja.querySelector('.tel');
     const textos = '.hero-texto > *';
-
     const mm = gsap.matchMedia();
+    // El zoom crece desde el centro de la caja del teléfono, pero lo que se VE está corrido (el transform
+    // lo mueve medio ancho). Por eso al crecer hay que compensar: (escala - 1) × medio ancho.
 
-    // PC: «pin falso» (sin pin real, para que no quede una pantalla negra muerta después del fundido).
-    // La portada sube normal; el teléfono baja lo mismo (--dy, lineal) y además viaja al centro de la
-    // pantalla (--dx/--cy, suave) mientras crece hasta cubrirla.
+    // PC: «pin falso». La portada sube normal; el teléfono baja lo mismo (--zdy, lineal) y además viaja al
+    // centro de la pantalla (--zdx/--zcy) mientras crece hasta cubrirla.
     mm.add('(min-width: 901px)', () => {
-      const medir = () => {   // centro visible del teléfono en la portada (offset*: sin contar animaciones)
-        const caja = tel.parentElement.getBoundingClientRect(), h = hero.getBoundingClientRect();
+      const medir = () => {
+        const t = t0(), c = caja.getBoundingClientRect(), h = hero.getBoundingClientRect();
+        const s = Math.max(innerWidth / t.offsetWidth, innerHeight / t.offsetHeight) * 1.25; // cubre y sobra
         return {
-          dx: innerWidth / 2 - (caja.left - h.left + tel.offsetLeft),
-          cy: innerHeight / 2 - (caja.top - h.top + tel.offsetTop),
-          s: Math.max(innerWidth / tel.offsetWidth, innerHeight / tel.offsetHeight) * 1.25, // cubre la pantalla y sobra
+          s,
+          dx: innerWidth / 2 - (c.left - h.left + t.offsetLeft) + (s - 1) * t.offsetWidth / 2,
+          cy: innerHeight / 2 - (c.top - h.top + t.offsetTop) + (s - 1) * t.offsetHeight / 2,
         };
       };
       let m = medir();
@@ -213,27 +241,22 @@ if (animar) {
         scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.5,
           invalidateOnRefresh: true, onRefreshInit: () => { m = medir(); } },
       });
-      tl.fromTo(tel, { '--dy': '0px' }, { '--dy': () => hero.offsetHeight + 'px', ease: 'none', duration: 1 }, 0) // lineal: si no, «flota»
+      tl.fromTo(caja, { '--zdy': '0px' }, { '--zdy': () => hero.offsetHeight + 'px', ease: 'none', duration: 1 }, 0) // lineal: si no, «flota»
         .to(textos, { opacity: 0, ease: 'power1.in', duration: 0.3, stagger: 0.02 }, 0)
-        // OJO: con scale de GSAP escribiría un transform y apagaría translate/rotate/scale sueltos
-        // (el teléfono quedaría congelado). Por eso se usa la variable --s.
-        .fromTo(otros(), { '--s': 1 }, { opacity: 0, '--s': 0.9, ease: 'power2.in', duration: 0.3 }, 0)
-        .fromTo(tel, { '--dx': '0px', '--cy': '0px', '--s': 1 }, {
-          '--dx': () => m.dx + 'px', '--cy': () => m.cy + 'px', '--s': () => m.s, ease: 'power2.inOut', duration: 0.42,
+        .fromTo(caja, { '--oo': 1, '--os': 1 }, { '--oo': 0, '--os': 0.9, ease: 'power2.in', duration: 0.3 }, 0) // los demás se van
+        .fromTo(caja, { '--zdx': '0px', '--zcy': '0px', '--zs': 1 }, {
+          '--zdx': () => m.dx + 'px', '--zcy': () => m.cy + 'px', '--zs': () => m.s, ease: 'power2.inOut', duration: 0.42,
         }, 0.03)   // cubre todo antes de que Proyectos alcance a asomarse por los costados
-        .to(tel, { opacity: 0, ease: 'none', duration: 0.22 }, 0.78);   // la pantalla se funde y deja ver Proyectos
-      return () => gsap.set([tel, ...otros(), textos], { clearProps: 'all' });
+        .fromTo(caja, { '--zo': 1 }, { '--zo': 0, ease: 'none', duration: 0.22 }, 0.78);   // se funde y deja ver Proyectos
+      return () => gsap.set([caja, textos], { clearProps: 'all' });
     });
 
-    // Celular: NO se fija la sección (la barra del navegador cambia el alto y da tirones). «Pin falso»:
-    // mientras la página sube, el teléfono baja EXACTAMENTE lo mismo, así parece quieto en el centro.
+    // Celular: NO se fija la sección (la barra del navegador cambia el alto y da tirones). Mismo «pin falso».
     mm.add('(max-width: 900px)', () => {
-      const caja = tel.parentElement;
-      const recorrido = () => innerHeight * 0.75;                       // cuánto scroll dura el efecto
-      const centrar = () => -(tel.offsetTop + tel.offsetHeight / 2 - caja.offsetHeight / 2); // del centro de la caja al del teléfono
-      const cubre = () => Math.max(innerWidth / tel.offsetWidth, innerHeight / tel.offsetHeight) * 1.2;
-      // mientras el teléfono tapa la pantalla, Proyectos esperaría escondido debajo y su título pasaría
-      // sin verse: se le agrega aire arriba igual a lo que dura el efecto, y llega justo al fundido
+      const recorrido = () => innerHeight * 0.75;                        // cuánto scroll dura el efecto
+      const centrar = () => -(t0().offsetTop + t0().offsetHeight / 2 - caja.offsetHeight / 2);
+      const cubre = () => Math.max(innerWidth / t0().offsetWidth, innerHeight / t0().offsetHeight) * 1.2;
+      // mientras el teléfono tapa la pantalla, el título de Proyectos pasaría sin verse: se le da aire arriba
       const proyectos = document.querySelector('.proyectos');
       const espacio = () => { if (proyectos) proyectos.style.marginTop = recorrido() * 0.85 + 'px'; };
       espacio();
@@ -241,11 +264,13 @@ if (animar) {
         scrollTrigger: { trigger: caja, start: 'center center', end: () => '+=' + recorrido(), scrub: 0.3,
           invalidateOnRefresh: true, onRefreshInit: espacio },
       });
-      tl.fromTo(tel, { '--dy': '0px' }, { '--dy': () => recorrido() + centrar() + 'px', ease: 'none', duration: 1 }, 0) // lineal: si no, «flota»
-        .fromTo(otros(), { '--s': 1 }, { opacity: 0, '--s': 0.9, ease: 'power2.in', duration: 0.3 }, 0)
-        .fromTo(tel, { '--s': 1 }, { '--s': cubre, ease: 'power2.inOut', duration: 0.75 }, 0.05)
-        .to(tel, { opacity: 0, ease: 'none', duration: 0.22 }, 0.78);
-      return () => { gsap.set([tel, ...otros()], { clearProps: 'all' }); if (proyectos) proyectos.style.marginTop = ''; };
+      tl.fromTo(caja, { '--zdy': '0px' }, { '--zdy': () => recorrido() + centrar() + 'px', ease: 'none', duration: 1 }, 0)
+        .fromTo(caja, { '--oo': 1, '--os': 1 }, { '--oo': 0, '--os': 0.9, ease: 'power2.in', duration: 0.3 }, 0)
+        .fromTo(caja, { '--zs': 1, '--zdx': '0px' }, {
+          '--zs': () => cubre(), '--zdx': () => (cubre() - 1) * t0().offsetWidth / 2 + 'px', ease: 'power2.inOut', duration: 0.75,
+        }, 0.05)
+        .fromTo(caja, { '--zo': 1 }, { '--zo': 0, ease: 'none', duration: 0.22 }, 0.78);
+      return () => { gsap.set(caja, { clearProps: 'all' }); if (proyectos) proyectos.style.marginTop = ''; };
     });
   });
 
@@ -268,10 +293,52 @@ if (animar) {
 
   // ---------- Proyectos y servicios: entran al aparecer ----------
   seguro('entradas', () => {
-    gsap.utils.toArray('.lista-servicios li, .servicios-pie, .caso-texto, .galeria img, .caso-cta').forEach((el) => {
+    gsap.utils.toArray('.servicios-pie, .caso-texto, .galeria img, .caso-cta').forEach((el) => {
       gsap.from(el, {
         y: 48, opacity: 0, duration: 0.9, ease: EASE,
         scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+      });
+    });
+  });
+
+  // ---------- Servicios: tarjetas que se apilan ----------
+  // El apilado lo hace el CSS (sticky). Aquí: 1) el contenido de cada tarjeta entra en orden y el número
+  // se pinta de lima; 2) cuando la siguiente la tapa, la de atrás se achica y oscurece (da profundidad).
+  seguro('servicios', () => {
+    const lista = document.querySelector('.lista-servicios');
+    if (!lista) return;
+    const cartas = gsap.utils.toArray('.lista-servicios li');
+    cartas.forEach((carta) => {
+      gsap.from(carta.children, {
+        y: 28, opacity: 0, duration: 0.7, ease: EASE, stagger: 0.08,
+        scrollTrigger: { trigger: carta, start: 'top 82%', once: true, onEnter: () => carta.classList.add('encendida') },
+      });
+    });
+    // OJO: con position: sticky, la posición «en pantalla» de una tarjeta cambia mientras está pegada, y
+    // ScrollTrigger mediría mal. Así que calculamos nosotros dónde estaría cada una SIN sticky
+    // (sumando altos y márgenes) y le damos a ScrollTrigger números de scroll exactos.
+    let pos = [];
+    const medir = () => {
+      const arriba = lista.getBoundingClientRect().top + scrollY;
+      let y = 0;
+      pos = cartas.map((c) => {
+        const cs = getComputedStyle(c);
+        const p = { nat: arriba + y, pega: parseFloat(cs.top), alto: c.offsetHeight };
+        y += c.offsetHeight + parseFloat(cs.marginBottom);
+        return p;
+      });
+    };
+    medir();
+    ScrollTrigger.addEventListener('refreshInit', medir);
+    cartas.slice(0, -1).forEach((carta, i) => {
+      const a = () => pos[i], b = () => pos[i + 1];
+      gsap.fromTo(carta, { scale: 1, '--velo': 0 }, {
+        scale: 0.94, '--velo': 0.12, ease: 'none',
+        scrollTrigger: {
+          start: () => b().nat - (a().pega + a().alto),   // la siguiente empieza a taparla
+          end: () => b().nat - b().pega,                  // la siguiente ya está pegada encima
+          scrub: true,
+        },
       });
     });
   });
