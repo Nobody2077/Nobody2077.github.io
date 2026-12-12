@@ -144,6 +144,16 @@ if (animar) {
     const LUGARES = ['tel-6', 'tel-4', 'tel-1', 'tel-2', 'tel-3', 'tel-5'];   // de izquierda a derecha
     const tels = [...caja.querySelectorAll('.tel')];
     let apagar;
+    // Si la persona baja a MITAD de una baraja, el zoom tomaría al teléfono todavía en viaje (inclinado,
+    // a medio camino) y los demás tardarían en irse. Al quitar la clase se cortan las transiciones y
+    // cada teléfono salta a su lugar final antes de crecer.
+    addEventListener('scroll', () => {
+      if (scrollY > 4 && caja.classList.contains('barajando')) {
+        clearTimeout(apagar);
+        tels.forEach((t) => t.getAnimations().forEach((a) => { if (a instanceof CSSTransition) a.finish(); }));
+        caja.classList.remove('barajando');
+      }
+    }, { passive: true });
     const paso = () => {
       if (document.hidden || scrollY > 4) return;
       caja.classList.add('barajando');
