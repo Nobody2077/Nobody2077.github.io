@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Juan Yujra · Links</title>
-<meta name="description" content="Páginas web para negocios de La Paz y El Alto. Portafolio, TikTok, Instagram, LinkedIn y GitHub de Juan Yujra.">
+<meta name="description" content="Dev web, dev móvil, game dev, 3D, bots e IA desde La Paz y El Alto. Portafolio, TikTok, LinkedIn y GitHub de Juan Yujra.">
 <meta name="theme-color" content="#0A0A0A">
 <meta property="og:title" content="Juan Yujra · Links">
-<meta property="og:description" content="Páginas web para negocios de La Paz y El Alto.">
+<meta property="og:description" content="Páginas web, apps y juegos desde La Paz y El Alto.">
 <meta property="og:image" content="https://nobody2077.github.io/img/compartir.jpg">
 <meta property="og:url" content="https://nobody2077.github.io/links/">
 <link rel="icon" href="../img/icono.svg" type="image/svg+xml">
@@ -69,6 +69,18 @@ a { color: inherit; text-decoration: none; }
   display: flex; justify-content: space-between; align-items: center; gap: 16px;
   font-size: .8125rem; color: var(--gris); letter-spacing: .02em;
 }
+/* La palabra que rota: todas en la MISMA celda de una grilla, así la caja mide lo que la más larga
+   y nada se mueve de lugar al cambiar. Entra desde abajo y la anterior sale por arriba. */
+.rol {
+  display: inline-grid; overflow: hidden; vertical-align: bottom;
+  color: var(--blanco); font-weight: 600; font-stretch: 112%; letter-spacing: -.01em; font-size: .9375rem;
+}
+.palabra {
+  grid-area: 1 / 1; white-space: nowrap;
+  transform: translateY(110%); transition: transform .7s var(--ease);
+}
+.palabra.activa { transform: translateY(0); }
+.palabra.sale { transform: translateY(-110%); }
 .disponible { display: inline-flex; align-items: center; gap: 8px; }
 .disponible::before {
   content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--lima);
@@ -186,7 +198,13 @@ a { color: inherit; text-decoration: none; }
 <body>
 <main class="pagina">
   <header class="arriba">
-    <span>Desarrollador web</span>
+    <span class="rol" aria-label="Dev web, dev móvil, game dev, 3D, bots e IA">
+      <span class="palabra activa" aria-hidden="true">Dev web</span>
+      <span class="palabra" aria-hidden="true">Dev móvil</span>
+      <span class="palabra" aria-hidden="true">Game dev</span>
+      <span class="palabra" aria-hidden="true">3D</span>
+      <span class="palabra" aria-hidden="true">Bots e IA</span>
+    </span>
     <span class="disponible">Tomando proyectos</span>
   </header>
 
@@ -200,7 +218,7 @@ a { color: inherit; text-decoration: none; }
       <img src="../img/cel-kuri.webp" alt="" width="520" height="1125">
       <img src="../img/cel-nacar.webp" alt="" width="520" height="1125">
     </div>
-    <p class="bajada">Páginas web para negocios de <b>La Paz y El Alto</b>. Pasa el dedo por los teléfonos: son trabajos reales.</p>
+    <p class="bajada">Hago páginas web, apps y juegos desde <b>La Paz y El Alto</b>. Pasa el dedo por los teléfonos: son trabajos reales.</p>
   </section>
 
   <!-- Para activar una red: pon su link en href y quita la clase «pronto». -->
@@ -247,6 +265,22 @@ a { color: inherit; text-decoration: none; }
 </main>
 
 <script>
+/* ---------- La palabra que rota (cada 2,4 s) ----------
+   La activa sube a su lugar; la anterior recibe «sale» y se va por arriba. Las demás esperan abajo.
+   Al quitar «sale» la palabra vuelve abajo SIN que se vea: está fuera de la caja (overflow: hidden). */
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // queda «Dev web» fija
+  const p = [...document.querySelectorAll('.rol .palabra')];
+  let i = 0;
+  setInterval(() => {
+    if (document.hidden) return;
+    const vieja = p[i]; i = (i + 1) % p.length;
+    p.forEach((el) => el.classList.remove('sale'));
+    vieja.classList.replace('activa', 'sale');
+    p[i].classList.add('activa');
+  }, 2400);
+})();
+
 /* ---------- La ola de teléfonos ----------
    Cada teléfono tiene su propio resorte (posición + velocidad). Donde está el dedo/mouse, el teléfono
    «quiere» subir (campana de Gauss: el de al lado sube menos, el siguiente casi nada) y el resorte lo
