@@ -136,17 +136,16 @@ if (animar) {
 
   // ---------- La pila baraja sola: el del centro se va a un lado y entra otro ----------
   // La clase tel-N es el LUGAR. Cambiar la clase mueve el teléfono (el CSS tiene la transición).
-  // Pausa si: la persona ya bajó, tiene el mouse encima o cambió de pestaña.
+  // Pausa solo si la persona ya bajó o cambió de pestaña. (Antes también pausaba con el mouse encima,
+  // pero en PC la zona de los teléfonos es media pantalla: el mouse casi siempre quedaba ahí y no barajaba.)
   function barajar(espera) {
     const caja = document.querySelector('.hero-telefonos');
     if (!caja) return;
     const LUGARES = ['tel-6', 'tel-4', 'tel-1', 'tel-2', 'tel-3', 'tel-5'];   // de izquierda a derecha
     const tels = [...caja.querySelectorAll('.tel')];
-    let encima = false, apagar;
-    caja.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') encima = true; });
-    caja.addEventListener('pointerleave', () => { encima = false; });
+    let apagar;
     const paso = () => {
-      if (encima || document.hidden || scrollY > 4) return;
+      if (document.hidden || scrollY > 4) return;
       caja.classList.add('barajando');
       tels.forEach((t) => {
         const i = LUGARES.findIndex((l) => t.classList.contains(l));
