@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Juan Yujra · Links</title>
+<meta name="description" content="Páginas web para negocios de La Paz y El Alto. Portafolio, TikTok, Instagram, LinkedIn y GitHub de Juan Yujra.">
+<meta name="theme-color" content="#0A0A0A">
+<meta property="og:title" content="Juan Yujra · Links">
+<meta property="og:description" content="Páginas web para negocios de La Paz y El Alto.">
+<meta property="og:image" content="https://nobody2077.github.io/img/compartir.jpg">
+<meta property="og:url" content="https://nobody2077.github.io/links/">
+<link rel="icon" href="../img/icono.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/Archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Juan Yujra · links (la puerta de la bio de TikTok)
+   Misma familia que el portafolio: negro + blanco + UN acento lima, una sola letra (Archivo).
+   Firma: inspirada en «Bookshop» (MotionSites). En vez de libros, los teléfonos con sus trabajos
+   reales, en fila diagonal; se levantan con resorte donde pasa el dedo o el mouse. */
+html, body { background: #0A0A0A; }
+
+@font-face {
+  font-family: 'Archivo';
+  src: url('../fonts/Archivo-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+:root {
+  --negro: #0A0A0A;
+  --blanco: #F7F7F2;
+  --lima: #C8F53C;
+  --gris: #A3A39C;
+  --linea: rgba(247, 247, 242, .14);
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --margen: clamp(20px, 5vw, 72px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100svh;
+  color: var(--blanco); font-family: 'Archivo', system-ui, sans-serif; font-stretch: 100%;
+  -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
+}
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--lima); outline-offset: 3px; }
+
+/* ---------- Grilla: en el celular una columna; en PC el nombre a la izquierda y los botones a la derecha ---------- */
+.pagina {
+  min-height: 100svh;
+  display: grid; grid-template-rows: auto auto 1fr auto;
+  padding: max(28px, env(safe-area-inset-top)) var(--margen) max(24px, env(safe-area-inset-bottom));
+  max-width: 1360px; margin: 0 auto;
+}
+@media (min-width: 960px) {
+  .pagina {
+    grid-template-columns: 1.25fr minmax(360px, 460px); grid-template-rows: auto 1fr auto;
+    column-gap: clamp(48px, 6vw, 110px); align-items: center;
+  }
+  .arriba { grid-column: 1 / -1; }
+  .escena { grid-column: 1; grid-row: 2; }
+  .botones { grid-column: 2; grid-row: 2; }
+  .pie { grid-column: 1 / -1; }
+}
+
+.arriba {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  font-size: .8125rem; color: var(--gris); letter-spacing: .02em;
+}
+.disponible { display: inline-flex; align-items: center; gap: 8px; }
+.disponible::before {
+  content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--lima);
+  box-shadow: 0 0 0 0 rgba(200, 245, 60, .6); animation: latido 2.4s var(--ease) infinite;
+}
+@keyframes latido { 70%, 100% { box-shadow: 0 0 0 9px rgba(200, 245, 60, 0); } }
+
+/* ---------- La escena: nombre gigante + fila de teléfonos encima ---------- */
+.escena { position: relative; margin-top: clamp(28px, 6vh, 56px); }
+.nombre {
+  margin: 0; position: relative; z-index: 1;
+  font-weight: 800; font-stretch: 125%; line-height: .84; letter-spacing: -.045em;
+  font-size: clamp(5.4rem, 27vw, 7.4rem);
+  text-transform: none;
+}
+@media (min-width: 960px) { .nombre { font-size: clamp(6rem, min(11vw, 19vh), 12.5rem); } }
+.nombre > span { display: block; overflow: hidden; padding-bottom: .06em; }
+.nombre > span > i { display: block; font-style: normal; animation: sube 1s var(--ease) both; }
+.nombre > span:nth-child(2) > i { animation-delay: .08s; }
+.punto { color: var(--lima); }
+@keyframes sube { from { transform: translateY(105%); } }
+
+.bajada {
+  position: relative; z-index: 1; margin: 18px 0 0; max-width: 30ch;
+  color: var(--gris); font-size: clamp(1rem, 4.2vw, 1.2rem); line-height: 1.45;
+  animation: aparece .9s var(--ease) .25s both;
+}
+.bajada b { color: var(--blanco); font-weight: 600; }
+@keyframes aparece { from { opacity: 0; transform: translateY(12px); } }
+
+/* La fila: en reposo queda DEBAJO del nombre (solo asoman las puntas); el teléfono que sube pasa por
+   delante del nombre, como los libros de la referencia. El script de abajo ubica cada teléfono. */
+.fila {
+  position: relative; z-index: 2;
+  height: var(--alto-fila, 250px); margin-top: calc(var(--ancho-tel, 92px) * -.42);
+  touch-action: pan-y;               /* el dedo de lado mueve la ola; de arriba abajo, la página */
+  pointer-events: auto;
+}
+.fila img {
+  position: absolute; left: 0; top: 0;
+  width: var(--ancho-tel, 92px); height: auto; aspect-ratio: 520 / 1125;
+  border-radius: calc(var(--ancho-tel, 92px) * .13);
+  box-shadow: 0 24px 40px -18px rgba(0, 0, 0, .85), 0 0 0 1px rgba(255, 255, 255, .09);
+  will-change: transform; user-select: none; -webkit-user-drag: none;
+  opacity: 0;                         /* JS los muestra al repartirlos */
+}
+
+/* ---------- Botones ---------- */
+.botones { list-style: none; margin: clamp(28px, 5vh, 44px) 0 0; padding: 0; display: grid; gap: 10px; }
+@media (min-width: 960px) { .botones { margin: 0; } }
+.botones li { animation: aparece .8s var(--ease) both; animation-delay: calc(.35s + var(--i) * .06s); }
+
+.boton {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 14px;
+  min-height: 72px; padding: 12px 18px 12px 14px;
+  border: 1px solid var(--linea); border-radius: 18px;
+  transition: color .35s var(--ease), border-color .35s var(--ease), transform .14s var(--ease);
+}
+/* el relleno lima que entra de izquierda a derecha */
+.boton::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; background: var(--lima);
+  transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease);
+}
+.boton:active { transform: scale(.98); }
+@media (hover: hover) {
+  .boton:hover { color: var(--negro); border-color: var(--lima); }
+  .boton:hover::before { transform: scaleX(1); }
+  .boton:hover .flecha { transform: translate(3px, -3px); }
+  .boton:hover .icono { background: var(--negro); }
+  .boton:hover .usuario { color: rgba(10, 10, 10, .62); }
+}
+
+.icono {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: grid; place-items: center; background: rgba(247, 247, 242, .07);
+  transition: background-color .35s var(--ease);
+}
+.icono::after {
+  content: ''; width: 22px; height: 22px; background: var(--blanco);
+  -webkit-mask: var(--svg) center / contain no-repeat; mask: var(--svg) center / contain no-repeat;
+  transition: background-color .35s var(--ease);
+}
+@media (hover: hover) { .boton:hover .icono::after { background: var(--lima); } }
+
+.texto { min-width: 0; }
+.red { display: block; font-weight: 700; font-stretch: 112%; font-size: 1.1875rem; letter-spacing: -.02em; }
+.usuario {
+  display: block; margin-top: 2px; font-size: .875rem; color: var(--gris);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .35s var(--ease);
+}
+.flecha { width: 22px; height: 22px; transition: transform .45s var(--ease); }
+
+/* el principal: el portafolio, en lima desde el inicio (al pasar, se llena de blanco) */
+.boton.principal { background: var(--lima); color: var(--negro); border-color: var(--lima); min-height: 84px; }
+.boton.principal::before { background: var(--blanco); }
+.boton.principal .icono { background: var(--negro); }
+.boton.principal .icono::after { background: var(--lima); }
+.boton.principal .usuario { color: rgba(10, 10, 10, .62); }
+.boton.principal .red { font-size: 1.375rem; }
+
+/* los que aún no tienen link: visibles en la vista previa, sin poder tocarse */
+.boton.pronto { opacity: .38; pointer-events: none; }
+
+.pie {
+  margin-top: 32px; display: flex; justify-content: space-between; gap: 12px;
+  font-size: .8125rem; color: var(--gris);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<main class="pagina">
+  <header class="arriba">
+    <span>Desarrollador web</span>
+    <span class="disponible">Tomando proyectos</span>
+  </header>
+
+  <section class="escena" aria-label="Juan Yujra">
+    <h1 class="nombre" aria-label="Juan Yujra"><span><i>Juan</i></span><span><i>Yujra<span class="punto">.</span></i></span></h1>
+    <div class="fila" aria-hidden="true">
+      <img src="../img/cel-uyu.webp" alt="" width="520" height="1125" fetchpriority="high">
+      <img src="../img/cel-kola.webp" alt="" width="520" height="1125">
+      <img src="../img/cel-detallitos.webp" alt="" width="520" height="1125">
+      <img src="../img/cel-altura.webp" alt="" width="520" height="1125">
+      <img src="../img/cel-kuri.webp" alt="" width="520" height="1125">
+      <img src="../img/cel-nacar.webp" alt="" width="520" height="1125">
+    </div>
+    <p class="bajada">Páginas web para negocios de <b>La Paz y El Alto</b>. Pasa el dedo por los teléfonos: son trabajos reales.</p>
+  </section>
+
+  <!-- Para activar una red: pon su link en href y quita la clase «pronto». -->
+  <ul class="botones">
+    <li style="--i:0">
+      <a class="boton principal" href="../">
+        <span class="icono" style="--svg:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect x=%223%22 y=%223%22 width=%227.5%22 height=%227.5%22 rx=%221.5%22/%3E%3Crect x=%2213.5%22 y=%223%22 width=%227.5%22 height=%227.5%22 rx=%221.5%22/%3E%3Crect x=%223%22 y=%2213.5%22 width=%227.5%22 height=%227.5%22 rx=%221.5%22/%3E%3Crect x=%2213.5%22 y=%2213.5%22 width=%227.5%22 height=%227.5%22 rx=%221.5%22/%3E%3C/svg%3E')"></span>
+        <span class="texto"><span class="red">Mira mis trabajos</span><span class="usuario">Portafolio · nobody2077.github.io</span></span>
+        <svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+      </a>
+    </li>
+    <li style="--i:1">
+      <a class="boton pronto" href="" target="_blank" rel="noopener">
+        <span class="icono" style="--svg:url('../img/iconos/tiktok.svg')"></span>
+        <span class="texto"><span class="red">TikTok</span><span class="usuario">Pronto</span></span>
+        <svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+      </a>
+    </li>
+    <li style="--i:2">
+      <a class="boton pronto" href="" target="_blank" rel="noopener">
+        <span class="icono" style="--svg:url('../img/iconos/instagram.svg')"></span>
+        <span class="texto"><span class="red">Instagram</span><span class="usuario">Pronto</span></span>
+        <svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+      </a>
+    </li>
+    <li style="--i:3">
+      <a class="boton pronto" href="" target="_blank" rel="noopener">
+        <span class="icono" style="--svg:url('../img/iconos/linkedin.svg')"></span>
+        <span class="texto"><span class="red">LinkedIn</span><span class="usuario">Pronto</span></span>
+        <svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+      </a>
+    </li>
+    <li style="--i:4">
+      <a class="boton" href="https://github.com/Nobody2077" target="_blank" rel="noopener">
+        <span class="icono" style="--svg:url('../img/iconos/github.svg')"></span>
+        <span class="texto"><span class="red">GitHub</span><span class="usuario">@Nobody2077</span></span>
+        <svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+      </a>
+    </li>
+  </ul>
+
+  <footer class="pie"><span>© 2026 Juan Yujra</span><span>La Paz · El Alto</span></footer>
+</main>
+
+<script>
+/* ---------- La ola de teléfonos ----------
+   Cada teléfono tiene su propio resorte (posición + velocidad). Donde está el dedo/mouse, el teléfono
+   «quiere» subir (campana de Gauss: el de al lado sube menos, el siguiente casi nada) y el resorte lo
+   lleva con rebote. Si nadie toca, una ola pasa sola cada 4,5 s. Todo con transform: lo mueve la GPU. */
+(() => {
+  const fila = document.querySelector('.fila');
+  const tels = [...fila.querySelectorAll('img')];
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const N = tels.length;
+  let W, w, paso, sube, alto;
+
+  // medidas: el ancho de cada teléfono depende del ancho de la fila
+  function medir() {
+    W = fila.clientWidth;
+    w = Math.max(78, Math.min(W * .25, 168, innerHeight * .15));   // .15 del alto: en PC todo cabe en una pantalla
+    paso = (W - w) / (N - 1);                  // distancia entre centros (se pisan como cartas)
+    sube = w * .55;                            // cuánto sube el que está justo bajo el dedo
+    alto = w * 1125 / 520;
+    fila.style.setProperty('--ancho-tel', w + 'px');
+    fila.style.setProperty('--alto-fila', (alto + w * .9) + 'px');
+  }
+  medir();
+  addEventListener('resize', medir);
+
+  // estado de cada resorte: y = cuánto subió (px), v = velocidad. Empiezan abajo y ocultos (el reparto)
+  const r = tels.map(() => ({ y: -alto * .9, v: 0, activo: false, s: 1, vs: 0 }));
+  tels.forEach((t, i) => setTimeout(() => { r[i].activo = true; t.style.opacity = 1; }, quieto ? 0 : 250 + i * 70));
+
+  // dónde está el dedo (en px dentro de la fila); null = nadie
+  let px = null, ultimoToque = -1e9;
+  const mover = (e) => {
+    const b = fila.getBoundingClientRect();
+    // solo cuenta si el dedo está cerca de la fila (no cuando apunta a los botones)
+    if (e.clientY < b.top - 80 || e.clientY > b.bottom + 40) { px = null; return; }
+    px = e.clientX - b.left; ultimoToque = performance.now();
+  };
+  addEventListener('pointermove', mover, { passive: true });
+  addEventListener('pointerdown', mover, { passive: true });
+  fila.addEventListener('pointerleave', () => { px = null; });
+  addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') px = null; });
+
+  function dibujar(t) {
+    tels.forEach((el, i) => {
+      const x = i * paso;
+      const baseY = (N - 1 - i) * w * .1 + w * .45;     // diagonal: sube hacia la izquierda
+      const rot = -7 + i * .8;
+      el.style.transform = `translate(${x}px, ${baseY - r[i].y}px) rotate(${rot}deg) scale(${r[i].s})`;
+      el.style.zIndex = 10 + i + Math.round(r[i].y);     // el que sube pasa adelante
+    });
+  }
+
+  if (quieto) {                         // sin animación: quedan en su lugar
+    r.forEach((s) => { s.y = 0; }); dibujar(); return;
+  }
+
+  let antes = performance.now();
+  function cuadro(ahora) {
+    const dt = Math.min(48, ahora - antes); antes = ahora;
+    if (!document.hidden) {
+      // ola automática si nadie toca hace 2,5 s: barre de izquierda a derecha en 2 s y descansa 2,5 s
+      let objetivoX = px;
+      if (objetivoX === null && ahora - ultimoToque > 2500) {
+        const fase = (ahora % 4500) / 2000;
+        objetivoX = fase <= 1 ? -w + fase * (W + 2 * w) : null;
+      }
+      // resortes en sub-pasos de 4 ms: igual de suaves a 60 o a 120 Hz
+      for (let k = 0, n = Math.ceil(dt / 4); k < n; k++) {
+        r.forEach((s, i) => {
+          if (!s.activo) return;
+          const d = objetivoX === null ? 99 : (objetivoX - (i * paso + w / 2)) / paso;
+          const f = Math.exp(-d * d / 1.6);          // 1 bajo el dedo, se apaga hacia los lados
+          const quiere = sube * f, quiereS = 1 + .07 * f;
+          s.v += ((quiere - s.y) * .0028 - s.v * .055) * 4;  s.y += s.v * 4 / 4;
+          s.vs += ((quiereS - s.s) * .003 - s.vs * .06) * 4; s.s += s.vs * 4 / 4;
+        });
+      }
+      dibujar();
+    }
+    requestAnimationFrame(cuadro);
+  }
+  requestAnimationFrame(cuadro);
+})();
+</script>
+</body>
+</html>
